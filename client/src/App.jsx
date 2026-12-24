@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
 function App() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,7 +26,7 @@ function App() {
 
     try {
       const response = await axios.post(
-        "https://sourcemind-fr2w.onrender.com/api/auth/login",
+        `${API_URL}/api/auth/login`,
         {
           email,
           password,
@@ -56,7 +58,7 @@ function App() {
     e.preventDefault();
 
     try {
-      await axios.post("https://sourcemind-fr2w.onrender.com/api/auth/register", {
+      await axios.post(`${API_URL}/api/auth/register`, {
         name,
         email,
         password,
@@ -89,7 +91,7 @@ function App() {
       formData.append("file", selectedFile);
 
       const response = await axios.post(
-        "https://sourcemind-fr2w.onrender.com/api/documents/upload",
+        `${API_URL}/api/documents/upload`,
         formData,
         {
           headers: {
@@ -114,7 +116,7 @@ function App() {
   async function openDocument(documentId) {
     try {
       const documentResponse = await axios.get(
-        `https://sourcemind-fr2w.onrender.com/api/documents/${documentId}`,
+        `${API_URL}/api/documents/${documentId}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -123,7 +125,7 @@ function App() {
       );
 
       const chatResponse = await axios.get(
-        `https://sourcemind-fr2w.onrender.com/api/documents/${documentId}/chat`,
+        `${API_URL}/api/documents/${documentId}/chat`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -150,7 +152,7 @@ function App() {
 
     try {
       const response = await axios.post(
-        `https://sourcemind-fr2w.onrender.com/api/documents/${selectedDocument.id}/chat`,
+        `${API_URL}/api/documents/${selectedDocument.id}/chat`,
         {
           message: chatMessage,
         },
@@ -189,7 +191,7 @@ function App() {
     const interval = setInterval(async () => {
       try {
         const response = await axios.get(
-          `https://sourcemind-fr2w.onrender.com/api/documents/${selectedDocument.id}`,
+          `${API_URL}/api/documents/${selectedDocument.id}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -210,7 +212,7 @@ function App() {
   async function handleDownloadPdf() {
     try {
       const response = await axios.get(
-        `https://sourcemind-fr2w.onrender.com/api/documents/${selectedDocument.id}/download`,
+        `${API_URL}/api/documents/${selectedDocument.id}/download`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -235,7 +237,7 @@ function App() {
 
     try {
       await axios.delete(
-        `https://sourcemind-fr2w.onrender.com/api/documents/${selectedDocument.id}`,
+        `${API_URL}/api/documents/${selectedDocument.id}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -257,7 +259,7 @@ function App() {
 
   // Fetches the latest documents for the logged-in user
   async function fetchDocuments(jwtToken = token) {
-    const response = await axios.get("https://sourcemind-fr2w.onrender.com/api/documents", {
+    const response = await axios.get(`${API_URL}/api/documents`, {
       headers: {
         Authorization: `Bearer ${jwtToken}`,
       },
@@ -271,7 +273,7 @@ function App() {
   async function handleRetryDocument() {
     try {
       const response = await axios.post(
-        `https://sourcemind-fr2w.onrender.com/api/documents/${selectedDocument.id}/retry`,
+        `${API_URL}/api/documents/${selectedDocument.id}/retry`,
         {},
         {
           headers: {
