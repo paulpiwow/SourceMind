@@ -6,6 +6,37 @@ const model = genAI.getGenerativeModel({
     model: "gemini-flash-latest",
 });
 
+// Parses JSON from a Gemini response, tolerating markdown code fences and
+// surrounding prose. Models often wrap JSON in ```json ... ``` despite being
+// told not to, so a bare JSON.parse() would throw and crash the request.
+function parseStudyToolsResponse(responseText) {
+    let cleaned = responseText.trim();
+
+    const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)\s*```/i);
+    if (fenceMatch) {
+        cleaned = fenceMatch[1].trim();
+    }
+
+    if (!cleaned.startsWith("{")) {
+        const start = cleaned.indexOf("{");
+        const end = cleaned.lastIndexOf("}");
+        if (start !== -1 && end !== -1 && end > start) {
+            cleaned = cleaned.slice(start, end + 1);
+        }
+    }
+
+    try {
+        return JSON.parse(cleaned);
+    } catch (error) {
+        throw new Error(
+            `Gemini returned unparseable JSON: ${error.message}\nRaw response: ${responseText.slice(
+                0,
+                500
+            )}`
+        );
+    }
+}
+
 // Generates structured study tools from extracted PDF text
 async function generateStudyTools(text) {
     const prompt = `
@@ -45,7 +76,7 @@ ${text}
     const result = await model.generateContent(prompt);
     const responseText = result.response.text();
 
-    return JSON.parse(responseText);
+    return parseStudyToolsResponse(responseText);
 }
 
 // Generates a chatbot answer using uploaded document context

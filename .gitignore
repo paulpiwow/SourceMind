@@ -5,3 +5,14 @@ dist/
 build/
 .DS_Store
 coverage/
+
+# Local PDF uploads (user documents — never commit these),
+# but keep the directory so multer has somewhere to write at runtime.
+uploads/*
+!uploads/.gitkeep
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Build artifacts
+*.zip
+.env.*
